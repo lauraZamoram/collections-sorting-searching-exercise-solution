@@ -16,29 +16,117 @@ public class NewPostOfficeManagementImpl implements NewPostOfficeManagement {
      */
     public NewPostOfficeManagementImpl(Collection<Box> boxes) {
         // place your code here
+        this.parcels = new ArrayList<>();
+        this.parcels.addAll(boxes);
     }
 
     @Override
     public Optional<Box> getBoxById(int id) {
         // place your code here
-        return null;
+
+        Collections.sort(parcels, new Comparator<Box>() {
+            @Override
+            public int compare(Box b1, Box b2) {
+                return Integer.compare(b1.getId(), b2.getId());
+            }
+        });
+
+        // Use binarySearch with null key and custom comparator
+        int index = Collections.binarySearch(parcels, null, new Comparator<Box>() {
+            @Override
+            public int compare(Box b1, Box b2) {
+                // Compare b1's ID to the target ID
+                return Integer.compare(b1.getId(), id);
+            }
+        });
+
+        if (index >= 0) {
+            return Optional.of(parcels.get(index));
+        } else {
+            return Optional.empty();
+        }
+
     }
 
     @Override
     public String getDescSortedBoxesByWeight() {
         // place your code here
-        return null;
+        Collections.sort(parcels, new Comparator<Box>() {
+            @Override
+            public int compare(Box box1, Box box2) {
+                return Double.compare(box2.getWeight(), box1.getWeight());
+            }
+        });
+
+        StringBuilder result = new StringBuilder();
+        for (Box parcel : parcels) {
+            result.append(parcel.toString()).append("\n");
+        }
+
+        return result.toString();
+
     }
 
     @Override
     public String getAscSortedBoxesByCost() {
         // place your code here
-        return null;
+
+        Collections.sort(parcels, new Comparator<Box>() {
+            @Override
+            public int compare(Box p1, Box p2) {
+                return p1.getCost().compareTo(p2.getCost());
+            }
+        });
+
+        // Build the result string
+        StringBuilder result = new StringBuilder();
+        for (Box parcel : parcels) {
+            result.append(parcel.toString()).append("\n");
+        }
+
+        return result.toString();
+
     }
 
     @Override
     public List<Box> getBoxesByRecipient(String recipient) {
         // place your code here
-        return null;
+
+        if (recipient == null) {
+            throw new NullPointerException();
+        }
+
+        // Sort parcels by recipient name
+        Collections.sort(parcels, new Comparator<Box>() {
+            @Override
+            public int compare(Box b1, Box b2) {
+                return b1.getRecipient().compareTo(b2.getRecipient());
+            }
+        });
+
+        // Find one matching box using binarySearch
+        int index = Collections.binarySearch(parcels, null, new Comparator<Box>() {
+            @Override
+            public int compare(Box b1, Box b2) {
+                // Since we can't create a new Box, we simulate comparison with the recipient
+                return b1.getRecipient().compareTo(recipient);
+            }
+        });
+
+        // If not found, return empty list
+        if (index < 0) {
+            return new ArrayList<>();
+        }
+
+        // Collect all boxes with the same recipient using for-each
+        List<Box> result = new ArrayList<>();
+        for (Box box : parcels) {
+            if (box.getRecipient().equals(recipient)) {
+                result.add(box);
+            }
+        }
+
+        return result;
+
     }
 }
