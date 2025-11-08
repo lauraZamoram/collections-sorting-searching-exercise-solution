@@ -16,8 +16,19 @@ public class NewPostOfficeManagementImpl implements NewPostOfficeManagement {
      */
     public NewPostOfficeManagementImpl(Collection<Box> boxes) {
         // place your code here
-        this.parcels = new ArrayList<>();
-        this.parcels.addAll(boxes);
+
+        if (boxes == null) {
+            throw new NullPointerException();
+        }
+
+        for (Box box : boxes) {
+            if (box == null) {
+                throw new NullPointerException();
+            }
+        }
+
+        this.parcels = new ArrayList<>(boxes);
+
     }
 
     @Override
@@ -51,19 +62,27 @@ public class NewPostOfficeManagementImpl implements NewPostOfficeManagement {
     @Override
     public String getDescSortedBoxesByWeight() {
         // place your code here
-        Collections.sort(parcels, new Comparator<Box>() {
-            @Override
-            public int compare(Box box1, Box box2) {
-                return Double.compare(box2.getWeight(), box1.getWeight());
-            }
-        });
-
-        StringBuilder result = new StringBuilder();
-        for (Box parcel : parcels) {
-            result.append(parcel.toString()).append("\n");
+       
+for (Box box : parcels) {
+        if (box == null) {
+            throw new NullPointerException();
         }
+    }
 
-        return result.toString();
+    Collections.sort(parcels, new Comparator<Box>() {
+        @Override
+        public int compare(Box box1, Box box2) {
+            return Double.compare(box2.getWeight(), box1.getWeight()); // Descending
+        }
+    });
+
+    StringBuilder result = new StringBuilder();
+    for (Box parcel : parcels) {
+        result.append(parcel.toString()).append("\n");
+    }
+
+    return result.toString();
+
 
     }
 
@@ -71,17 +90,24 @@ public class NewPostOfficeManagementImpl implements NewPostOfficeManagement {
     public String getAscSortedBoxesByCost() {
         // place your code here
 
+        for (Box box : parcels) {
+            if (box == null) {
+                throw new NullPointerException();
+            }
+        }
+
+        // Sort parcels by cost in ascending order
         Collections.sort(parcels, new Comparator<Box>() {
             @Override
-            public int compare(Box p1, Box p2) {
-                return p1.getCost().compareTo(p2.getCost());
+            public int compare(Box b1, Box b2) {
+                return b1.getCost().compareTo(b2.getCost());
             }
         });
 
         // Build the result string
         StringBuilder result = new StringBuilder();
-        for (Box parcel : parcels) {
-            result.append(parcel.toString()).append("\n");
+        for (Box box : parcels) {
+            result.append(box.toString()).append("\n");
         }
 
         return result.toString();
