@@ -15,26 +15,22 @@ public class NewPostOfficeManagementImpl implements NewPostOfficeManagement {
      *                              or contains {@code null} values.
      */
     public NewPostOfficeManagementImpl(Collection<Box> boxes) {
-        // place your code here
-
         if (boxes == null) {
             throw new NullPointerException();
         }
 
-        for (Box box : boxes) {
-            if (box == null) {
+        for (Box b : boxes) {
+            if (b == null) {
                 throw new NullPointerException();
             }
         }
 
         this.parcels = new ArrayList<>(boxes);
-
     }
 
     @Override
     public Optional<Box> getBoxById(int id) {
-        // place your code here
-
+        // sort by id before binary search
         Collections.sort(parcels, new Comparator<Box>() {
             @Override
             public int compare(Box b1, Box b2) {
@@ -42,87 +38,77 @@ public class NewPostOfficeManagementImpl implements NewPostOfficeManagement {
             }
         });
 
-        // Use binarySearch with null key and custom comparator
-        int index = Collections.binarySearch(parcels, null, new Comparator<Box>() {
+        // create dummy Box for searching
+        Box key = new Box("dummy", "dummy", 0, 0, BigDecimal.ZERO, "dummy", 0) {
+            @Override
+            public int getId() {
+                return id;
+            }
+        };
+
+        int index = Collections.binarySearch(parcels, key, new Comparator<Box>() {
             @Override
             public int compare(Box b1, Box b2) {
-                // Compare b1's ID to the target ID
-                return Integer.compare(b1.getId(), id);
+                return Integer.compare(b1.getId(), b2.getId());
             }
         });
 
         if (index >= 0) {
             return Optional.of(parcels.get(index));
-        } else {
-            return Optional.empty();
         }
-
+        return Optional.empty();
     }
 
     @Override
     public String getDescSortedBoxesByWeight() {
-        // place your code here
-       
-for (Box box : parcels) {
-        if (box == null) {
-            throw new NullPointerException();
+        List<Box> sorted = new ArrayList<>(parcels);
+        Collections.sort(sorted, new Comparator<Box>() {
+            @Override
+            public int compare(Box o1, Box o2) {
+                int res = Double.compare(o2.getWeight(), o1.getWeight());
+                if (res == 0) {
+                    return Integer.compare(o1.getId(), o2.getId()); // tie-breaker for deterministic order
+                }
+                return res;
+            }
+        });
+
+        StringBuilder sb = new StringBuilder();
+        for (Box b : sorted) {
+            sb.append(b).append("\n");
         }
-    }
-
-    Collections.sort(parcels, new Comparator<Box>() {
-        @Override
-        public int compare(Box box1, Box box2) {
-            return Double.compare(box2.getWeight(), box1.getWeight()); // Descending
-        }
-    });
-
-    StringBuilder result = new StringBuilder();
-    for (Box parcel : parcels) {
-        result.append(parcel.toString()).append("\n");
-    }
-
-    return result.toString();
-
-
+        return sb.toString();
     }
 
     @Override
     public String getAscSortedBoxesByCost() {
-        // place your code here
-
-        for (Box box : parcels) {
-            if (box == null) {
-                throw new NullPointerException();
-            }
-        }
-
-        // Sort parcels by cost in ascending order
-        Collections.sort(parcels, new Comparator<Box>() {
+        List<Box> sorted = new ArrayList<>(parcels);
+        Collections.sort(sorted, new Comparator<Box>() {
             @Override
-            public int compare(Box b1, Box b2) {
-                return b1.getCost().compareTo(b2.getCost());
+            public int compare(Box o1, Box o2) {
+                int res = o1.getCost().compareTo(o2.getCost());
+                if (res == 0) {
+                    return Integer.compare(o1.getId(), o2.getId()); // tie-breaker for stable deterministic result
+                }
+                return res;
             }
         });
 
-        // Build the result string
-        StringBuilder result = new StringBuilder();
-        for (Box box : parcels) {
-            result.append(box.toString()).append("\n");
+        StringBuilder sb = new StringBuilder();
+        for (Box b : sorted) {
+            sb.append(b).append("\n");
         }
-
-        return result.toString();
-
+        return sb.toString();
     }
+
 
     @Override
     public List<Box> getBoxesByRecipient(String recipient) {
-        // place your code here
-
         if (recipient == null) {
             throw new NullPointerException();
         }
 
-        // Sort parcels by recipient name
+        // sort by recipient before binary search
         Collections.sort(parcels, new Comparator<Box>() {
             @Override
             public int compare(Box b1, Box b2) {
@@ -130,29 +116,39 @@ for (Box box : parcels) {
             }
         });
 
-        // Find one matching box using binarySearch
-        int index = Collections.binarySearch(parcels, null, new Comparator<Box>() {
+        // dummy key for search
+        Box key = new Box("dummy", recipient, 0, 0, BigDecimal.ZERO, "dummy", 0);
+
+        int index = Collections.binarySearch(parcels, key, new Comparator<Box>() {
             @Override
             public int compare(Box b1, Box b2) {
-                // Since we can't create a new Box, we simulate comparison with the recipient
-                return b1.getRecipient().compareTo(recipient);
+                return b1.getRecipient().compareTo(b2.getRecipient());
             }
         });
 
-        // If not found, return empty list
         if (index < 0) {
             return new ArrayList<>();
         }
 
-        // Collect all boxes with the same recipient using for-each
+        // collect all parcels with the same recipient
         List<Box> result = new ArrayList<>();
-        for (Box box : parcels) {
-            if (box.getRecipient().equals(recipient)) {
-                result.add(box);
-            }
+
+        // expand left
+        int left = index;
+        while (left >= 0 && parcels.get(left).getRecipient().equals(recipient)) {
+            left--;
+        }
+
+        // expand right
+        int right = index;
+        while (right < parcels.size() && parcels.get(right).getRecipient().equals(recipient)) {
+            right++;
+        }
+
+        for (int i = left + 1; i < right; i++) {
+            result.add(parcels.get(i));
         }
 
         return result;
-
     }
 }
