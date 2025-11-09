@@ -60,46 +60,58 @@ public class NewPostOfficeManagementImpl implements NewPostOfficeManagement {
     }
 
     @Override
-    public String getDescSortedBoxesByWeight() {
-        List<Box> sorted = new ArrayList<>(parcels);
-        Collections.sort(sorted, new Comparator<Box>() {
-            @Override
-            public int compare(Box o1, Box o2) {
-                int res = Double.compare(o2.getWeight(), o1.getWeight());
-                if (res == 0) {
-                    return Integer.compare(o1.getId(), o2.getId()); // tie-breaker for deterministic order
-                }
-                return res;
+public String getDescSortedBoxesByWeight() {
+    List<Box> sorted = new ArrayList<>(parcels);
+    Collections.sort(sorted, new Comparator<Box>() {
+        @Override
+        public int compare(Box o1, Box o2) {
+            int res = Double.compare(o2.getWeight(), o1.getWeight());
+            if (res == 0) {
+                return Integer.compare(o1.getId(), o2.getId());
             }
-        });
-
-        StringBuilder sb = new StringBuilder();
-        for (Box b : sorted) {
-            sb.append(b).append("\n");
+            return res;
         }
-        return sb.toString();
-    }
+    });
 
-    @Override
-    public String getAscSortedBoxesByCost() {
-        List<Box> sorted = new ArrayList<>(parcels);
-        Collections.sort(sorted, new Comparator<Box>() {
-            @Override
-            public int compare(Box o1, Box o2) {
-                int res = o1.getCost().compareTo(o2.getCost());
-                if (res == 0) {
-                    return Integer.compare(o1.getId(), o2.getId()); // tie-breaker for stable deterministic result
-                }
-                return res;
+    StringBuilder sb = new StringBuilder();
+    boolean first = true;
+    for (Box b : sorted) {
+        if (!first) {
+            sb.append("\n");
+        } else {
+            first = false;
+        }
+        sb.append(b);
+    }
+    return sb.toString();
+}
+
+  @Override
+public String getAscSortedBoxesByCost() {
+    List<Box> sorted = new ArrayList<>(parcels);
+    Collections.sort(sorted, new Comparator<Box>() {
+        @Override
+        public int compare(Box o1, Box o2) {
+            int res = o1.getCost().compareTo(o2.getCost());
+            if (res == 0) {
+                return Integer.compare(o1.getId(), o2.getId());
             }
-        });
-
-        StringBuilder sb = new StringBuilder();
-        for (Box b : sorted) {
-            sb.append(b).append("\n");
+            return res;
         }
-        return sb.toString();
+    });
+
+    StringBuilder sb = new StringBuilder();
+    boolean first = true;
+    for (Box b : sorted) {
+        if (!first) {
+            sb.append("\n");
+        } else {
+            first = false;
+        }
+        sb.append(b);
     }
+    return sb.toString();
+}
 
 
     @Override
